@@ -1,9 +1,9 @@
-const CACHE_NAME = 'gnb-ui-v8';
+const CACHE_NAME = 'gnb-offline-20261221b';
 const urlsToCache = [
   './',
   './favicon.ico?v=2',
-  './visual-theme.css?v=ui-20261221',
-  './visual-theme.js?v=ui-20261221',
+  './visual-theme.css?v=ui-20261221b',
+  './visual-theme.js?v=ui-20261221b',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './excel-export.js?v=7',
   './vendor/exceljs.min.js'

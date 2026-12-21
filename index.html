@@ -130,7 +130,7 @@ a{text-decoration:none;color:inherit}
 <meta name="msapplication-TileColor" content="#0a1628">
 
 
-<link rel="stylesheet" href="./visual-theme.css?v=ui-20261221"><script src="./visual-theme.js?v=ui-20261221"></script>
+<link rel="stylesheet" href="./visual-theme.css?v=ui-20261221b"><script src="./visual-theme.js?v=ui-20261221b"></script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -256,7 +256,7 @@ a{text-decoration:none;color:inherit}
           <div class="res-row info" id="row-passport" style="display:none"><span class="res-label">Мин. паспортные характеристики</span><span class="res-val" id="res-passport">—</span></div>
         </div>
 
-        <div id="stageRows" aria-live="polite"></div><div class="res-block" id="block-slurry">
+        <div id="su-bore" class="su-screen" hidden></div><div id="stageRows" aria-live="polite"></div><div class="res-block" id="block-slurry">
           <div class="res-title">🧪 Расчёт бурового раствора</div>
           <div class="res-row"><span class="res-label">Расчётный объём Vбр</span><span class="res-val" id="res-vbr">— м³</span></div>
           <div class="res-row"><span class="res-label">Объём приготовляемого Vприг = Vбр × Кр</span><span class="res-val" id="res-vprig">— м³</span></div>
@@ -474,7 +474,7 @@ function calculateGNB() {
   const soilSelect = document.getElementById('soil-type');
   const opt = soilSelect.options[soilSelect.selectedIndex];
   const description=document.getElementById('soil-description');
-  if(description)description.textContent=opt.textContent;
+  if(description)description.textContent='Группа '+opt.dataset.group+' · '+(Number(opt.dataset.f)?'F = '+opt.dataset.f:'Укажите F по проекту');
   const baseF=Number(opt.dataset.f);
   const F=read('factor',baseF);
   el('factor').placeholder=baseF?String(baseF):'Нет значения в таблице Л.1';
@@ -591,11 +591,18 @@ function calculateGNB() {
 }
 
 
+function boreDiagram(){
+ const box=document.getElementById('su-bore'),d=report
+ box.hidden=!d;box.replaceChildren();if(!d)return
+ const path='M14 30 C85 35 65 93 178 93 S272 34 346 30'
+ box.innerHTML='<strong>Профиль перехода · '+fmtNum(d.L)+' м</strong><svg viewBox="0 0 360 123" role="img" aria-label="Условный профиль скважины"><path d="M10 26H350" stroke="currentColor" stroke-dasharray="4 5"/><path d="'+path+'" stroke="currentColor" opacity=".3" stroke-width="16" stroke-linecap="round" fill="none"/><path d="'+path+'" stroke="var(--su-a)" stroke-width="'+Math.max(3,14*d.dn/d.Dbur)+'" stroke-linecap="round" fill="none"/><text x="180" y="58" text-anchor="middle" fill="currentColor" font-size="15">Ø '+d.dn+' / '+d.Dbur+' мм</text></svg><small>Труба / канал · условно, без масштаба</small><div class="su-track"></div>'
+ for(const row of d.plan?.rows||[]){const tag=document.createElement('span');tag.className='su-chip';tag.textContent=row.name+' · Ø '+row.D+' мм';box.lastChild.append(tag)}
+}
 document.querySelectorAll('#gnb input, #gnb select').forEach(el => {
-  el.addEventListener('input', calculateGNB);
+  el.addEventListener('input', calculateGNB);el.addEventListener('input',boreDiagram);
 });
 
-calculateGNB();
+calculateGNB();boreDiagram();
 </script>
 
 <script src="vendor/exceljs.min.js"></script>
