@@ -130,7 +130,7 @@ a{text-decoration:none;color:inherit}
 <meta name="msapplication-TileColor" content="#0a1628">
 
 
-<link rel="stylesheet" href="./visual-theme.css"><script src="./visual-theme.js"></script>
+<link rel="stylesheet" href="./visual-theme.css?v=ui-20261221"><script src="./visual-theme.js?v=ui-20261221"></script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -138,15 +138,15 @@ a{text-decoration:none;color:inherit}
 <body>
 
 <section class="section" id="gnb">
-  <h2 class="section-title"><img src="./icons/icon-192.png" width="44" height="44" alt="" style="border-radius:10px;vertical-align:middle;margin-inline-end:10px">Калькулятор <span>ГНБ</span></h2>
+  <div class="gnb-title"><h2 class="section-title"><img src="./icons/icon-192.png" width="44" height="44" alt="" style="border-radius:10px;vertical-align:middle;margin-inline-end:10px">Калькулятор <span>ГНБ</span></h2></div>
   <p class="section-sub">Подбор буровой установки и расчёт бурового раствора по СП 341.1325800.2017 (ред. с изм. № 1–3, актуализация 2026 г.)</p>
 
   <div class="calc-wrap">
     <div class="calc-grid">
       <div class="calc-form">
         <div class="calc-group">
-          <label>Тип грунта (приложение И)</label>
-          <select id="soil-type">
+          <label for="soil-type">Тип грунта (приложение И)</label>
+          <select id="soil-type" aria-describedby="soil-description">
             <optgroup label="I группа — Мягкие породы (k1=1.5, k2=1.2)">
               <option value="i_3" data-f="3" data-k1="1.5" data-k2="1.2" data-group="I">Пески, супеси, суглинки лессовидные, мел слабый, торф, лесс (F=3)</option>
               <option value="i_5" data-f="5" data-k1="1.5" data-k2="1.2" data-group="I">Илы, глины текучие и пластичные (F=5)</option>
@@ -181,7 +181,7 @@ a{text-decoration:none;color:inherit}
             <optgroup label="VIII–XII группы — Крепкие породы (k1=2.5, k2=1.5)">
               <option value="viii_0" data-f="0" data-k1="2.5" data-k2="1.5" data-group="VIII+">Граниты, базальты, кремнистые породы (F не установлен)</option>
             </optgroup>
-          </select>
+          </select><p class="soil-description" id="soil-description"></p>
         </div>
 
         <div class="calc-group">
@@ -201,7 +201,7 @@ a{text-decoration:none;color:inherit}
         </div>
 
         <div class="calc-group">
-          <label>Суммарный момент ΣM, кН·м</label>
+          <label for="gnb-moment">Суммарный момент ΣM, кН·м</label>
           <input type="number" id="gnb-moment" value="0" min="0" step="0.1">
           <div class="hint">При 0 проверка по моменту не выполняется</div>
         </div>
@@ -252,7 +252,7 @@ a{text-decoration:none;color:inherit}
           <div class="res-row"><span class="res-label">Класс по моменту</span><span class="res-val" id="res-class-mom">—</span></div>
           <div class="res-row"><span class="res-label">Класс по длине</span><span class="res-val" id="res-class-len">—</span></div>
           <div class="res-row"><span class="res-label">Класс по диаметру</span><span class="res-val" id="res-class-diam">—</span></div>
-          <div class="res-row highlight"><span class="res-label">РЕКОМЕНДУЕМЫЙ КЛАСС УСТАНОВКИ</span><span class="res-val" id="res-class-total">—</span></div>
+          <div class="res-row highlight"><span class="res-label">РЕКОМЕНДУЕМЫЙ КЛАСС УСТАНОВКИ</span><span class="res-val" id="res-class-total">—</span></div><a id="moment-link" hidden href="#gnb-moment">Предварительно · момент не проверен. Ввести ΣM ↑</a>
           <div class="res-row info" id="row-passport" style="display:none"><span class="res-label">Мин. паспортные характеристики</span><span class="res-val" id="res-passport">—</span></div>
         </div>
 
@@ -473,6 +473,8 @@ function stagesFor(d, warn){
 function calculateGNB() {
   const soilSelect = document.getElementById('soil-type');
   const opt = soilSelect.options[soilSelect.selectedIndex];
+  const description=document.getElementById('soil-description');
+  if(description)description.textContent=opt.textContent;
   const baseF=Number(opt.dataset.f);
   const F=read('factor',baseF);
   el('factor').placeholder=baseF?String(baseF):'Нет значения в таблице Л.1';
@@ -539,10 +541,12 @@ function calculateGNB() {
 
   const warnBlock = document.getElementById('block-warn');
   const warnContent = document.getElementById('warn-content');
+  const link=document.getElementById('moment-link');
+  if(link)link.hidden=sigmaM!==0;
   let warnings = [];
 
   if (sigmaM === 0) {
-    warnings.push('<div class="res-row warn"><span class="res-label">ΣM не введён. Проверка по моменту не выполнена. Итоговый класс предварительный.</span><span class="res-val">!</span></div>');
+    warnings.push('<div class="res-row warn"><span class="res-label">ΣM не введён. Проверка по моменту не выполнена. Итоговый класс предварительный.</span></div>');
   }
   const warn=msg=>warnings.push('<div class="res-row warn"><span class="res-label">'+msg+'</span></div>');
   const staged=maxRank>=3;

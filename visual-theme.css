@@ -17,3 +17,23 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:var(--ui-bg);color:var(-
 
 #gnb .section-title{font-size:20px;font-weight:600;letter-spacing:normal;line-height:1.25}
 @media(max-width:600px){#gnb .section-title{font-size:16px}}
+
+@media screen and (max-width:760px){
+body input:not([type=checkbox]):not([type=radio]):not([type=file]),body select,body textarea{font-size:16px!important;min-width:0;max-width:100%}
+body :is(button,input,textarea,select,a,summary):focus-visible{outline:2px solid var(--ui-accent,var(--accent,#cb9320));outline-offset:2px}
+}
+
+
+
+#gnb .section-title{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#gnb .visual-toolbar{padding:0;margin:0 0 0 auto}
+.soil-description{margin:8px 0;line-height:1.5;font-size:14px;color:var(--ui-text)}
+#moment-link:not([hidden]){display:block;color:var(--ui-accent);padding:12px 4px;font-size:15px}
+#gnb-moment{scroll-margin:90px}
+#gnb .res-row.warn .res-label{color:var(--ui-text)!important}
+
+
+#gnb .gnb-title{display:flex;align-items:center;gap:6px;justify-content:space-between;margin-bottom:12px}
+#gnb .section-title{margin:0;display:block}
+#gnb .section-title img{margin-inline-end:6px!important}
+
