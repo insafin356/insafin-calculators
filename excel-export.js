@@ -25,8 +25,8 @@ function buildGnbWorkbook(ExcelJS, d, matrix) {
  row(17,'02 / ПОДБОР БУРОВОЙ УСТАНОВКИ');row(18,'Показатель','Результат','Ед. изм.','Нормативное основание');
  const descriptions={19:['Диаметр бурового канала Dбур','мм','Таблица 8.3'],20:['Минимальное усилие Pmin','кН','Таблица А.3'],21:['Коэффициент запаса k1','','Таблица А.2'],22:['Требуемая тяга Pт, не менее','кН','А.2.5, формула (А.1)'],23:['Коэффициент запаса k2','','Таблица А.2'],24:['Требуемый момент Mб, не менее','кН·м','А.2.6, формула (А.2)'],25:['Класс по тяге','','Таблица А.1'],26:['Класс по моменту','','Таблица А.1'],27:['Класс по длине','','Таблица А.1'],28:['Класс по диаметру','','Таблица А.1'],29:['РЕКОМЕНДУЕМЫЙ КЛАСС','','Максимум требований; таблица А.1'],33:['Расчётный объём Vбр','м³','Л.2, формула (Л.2)'],34:['Приготовляемый объём Vприг','м³','Л.1, формула (Л.1)'],35:['Потребность в бентоните','кг','Л.4, формула (Л.8)'],36:['Потребность в полимере','кг','Л.4, формула (Л.8)']};
  for(const [n,[label,unit,source]]of Object.entries(descriptions)){row(+n,label,null,unit,'СП 341.1325800.2017, '+source);ws.getCell('D'+n).value={text:'СП 341: '+source,hyperlink:url};}
- formula(19,'ROUND(IF(B10<=200,IF(B9<50,B10*1.2,IF(B9<100,B10*1.3,IF(B9<300,B10*1.4,B10+100))),IF(B10<=599,IF(B9<100,B10*1.3,IF(B9<300,B10*1.4,B10*1.5)),B10+300)),0)',d.Dbur);
- formula(20,"INDEX('Справочник'!B4:H14,MATCH(B9,'Справочник'!A4:A14,1),MATCH(B19,'Справочник'!B3:H3,1))",d.Pmin);
+ formula(19,'ROUNDUP(IF(B10<=200,IF(B9<50,B10*1.2,IF(B9<100,B10*1.3,IF(B9<300,B10*1.4,B10+100))),IF(B10<=599,IF(B9<100,B10*1.3,IF(B9<300,B10*1.4,B10*1.5)),B10+300)),0)',d.Dbur);
+ formula(20,"INDEX('Справочник'!B4:H14,MATCH(ROUNDUP(B9,0),'Справочник'!A4:A14,1),MATCH(ROUNDUP(B19,0),'Справочник'!B3:H3,1))",d.Pmin);
  formula(21,"IF(OR(B7=\"I\",B7=\"II\",B7=\"III\"),1.5,IF(OR(B7=\"IV\",B7=\"V\",B7=\"VI\"),2,2.5))",d.k1);
  formula(22,'B20*B21',d.Pt);formula(23,'IF(B21=1.5,1.2,IF(B21=2,1.35,1.5))',d.k2);
  formula(24,'IF(B11>0,B11*B23,"НЕ ПРОВЕРЕН")',d.sigmaM>0?d.Mb:'НЕ ПРОВЕРЕН');
@@ -34,14 +34,59 @@ function buildGnbWorkbook(ExcelJS, d, matrix) {
  const ranks=[rank('B22',100,400,2500),`IF(B11>0,${rank('B24',10,30,100)},0)`,rank('B9',250,750,1000),rank('B19',300,1000,1800)];
  [d.cPull,d.cMom,d.cLen,d.cDiam].forEach((v,i)=>formula(25+i,i===1?`IF(B11>0,CHOOSE(${ranks[i]},"МИНИ","МИДИ","МАКСИ","МЕГА"),"НЕ ПРОВЕРЕН")`:`CHOOSE(${ranks[i]},"МИНИ","МИДИ","МАКСИ","МЕГА")`,v.name));
  const max=`MAX(${ranks.join(',')})`;
- formula(29,`CHOOSE(${max},"МИНИ","МИДИ","МАКСИ","МЕГА")&IF(B11>0,""," — ПРЕДВАРИТЕЛЬНО")`,d.totalClass+(d.sigmaM>0?'':' — ПРЕДВАРИТЕЛЬНО'));
+ formula(29,`IF(OR(B9>2000,B19>2000,B10>1800),"Вне таблицы А.1",CHOOSE(${max},"МИНИ","МИДИ","МАКСИ","МЕГА")&IF(B11>0,""," — ПРЕДВАРИТЕЛЬНО"))`,d.outside?"Вне таблицы А.1":d.totalClass+(d.sigmaM>0?'':' — ПРЕДВАРИТЕЛЬНО'));
  row(30,'Паспорт выбранной установки должен соответствовать всем показателям отдельно.');ws.mergeCells('A30:D30');
  row(31,'03 / БУРОВОЙ РАСТВОР');row(32,'Показатель','Результат','Ед. изм.','Нормативное основание');
  const valid=d.F>0&&d.maxRank<3;
  formula(33,`IF(OR(B8<=0,${max}>=3),"НЕ ПРИМЕНИМО",0.785*(B19/1000)^2*(B9+B9*B12/100)*B8)`,valid?d.Vbr:'НЕ ПРИМЕНИМО');
  for(const [n,f,v]of [[34,'B33*B13',d.Vprig],[35,'B34*B14',d.mBent],[36,'B34*B15',d.mPoly]])formula(n,`IF(ISNUMBER(B33),${f},"НЕ ПРИМЕНИМО")`,valid?v:'НЕ ПРИМЕНИМО');
+ if(d.plan){
+  const t=wb.addWorksheet('Этапы'),a=d.plan,R="'Расчёт ГНБ'!B",last=4+a.rows.length-2,end=last+2;
+  t.columns=[22,12,13,13,11,14,14,12,12,15,14].map(width=>({width}));
+  t.mergeCells('A1:K1');t.getCell('A1').value='Л.3   /   '+(a.motor?'Винтовой забойный двигатель':'Гидромонитор')+'   ·   Предварительные параметры, сверить с ППР';
+  t.getRow(2).values=['Длина, м',{formula:R+'9*(1+'+R+'12/100)',result:d.L*(1+d.deltaPct/100)},'Калибр ×',a.k,'f пот',1.2];
+  t.mergeCells('A3:K3');t.getCell('A3').value={text:'СП 341 • таблицы 8.2, Л.2 • формулы (14), (15), (Л.3)–(Л.8) • голубые ячейки — исходные данные',hyperlink:url};
+  t.getRow(4).values=['Этап','Ø, мм','Подача, м³/мин','Скорость, м/ч','Время, ч','Раствор, м³','Приготовить, м³','Бентонит, кг/м³','Полимер, кг/м³','Бентонит, кг','Полимер, кг'];
+  a.rows.forEach((r,i)=>{
+   const n=i+5,prev=n-1,f=(col,formula,result)=>t.getCell(col+n).value={formula,result};
+   t.getRow(n).values=[r.name,r.D,r.Q,r.V,null,null,null,r.B,r.P];
+   if(n>=last)f('B',R+'19',r.D);
+   if(n===5&&a.autoFlow){
+    const q=a.motor?[.7,.8,1,1.5,2]:[.2,.3,.5,.7,1];
+    f('C',[300,500,1000,1500,1700].reduceRight((tail,x,j)=>'IF('+R+'9<='+x+','+q[j]+','+tail+')','NA()'),r.Q);
+   }
+   if(n>5&&n<=last){
+    if(!a.manualFeed)f('C',`MAX(B${n}/1000,0.3*0.785*((B${n}/1000)^2-(B${prev}/1000)^2)*${R}8)`,r.Q);
+    f('D',`60*C${n}/(0.785*((B${n}/1000)^2-(B${prev}/1000)^2)*${R}8)`,r.V);
+   }
+   if(n>last)f('C','C'+last,r.Q);
+   if(n===last+1)f('D','D'+last+'*$D$2',r.V);
+   f('E','$B$2/D'+n,r.h);f('F','E'+n+'*60*C'+n+'*$F$2',r.vol);f('G','F'+n+'*'+R+'13',r.prep);
+   if(!a.manualB)f('H',R+'14',r.B);
+   if(!a.manualP)f('I',R+'15',r.P);
+   f('J',`G${n}*H${n}`,r.bent);f('K',`G${n}*I${n}`,r.poly);
+  });
+  t.getCell('A'+(end+1)).value='Итого';
+  for(const [i,col,val] of [[33,'F',d.Vbr],[34,'G',d.Vprig],[35,'J',d.mBent],[36,'K',d.mPoly]]){
+   t.getCell(col+(end+1)).value={formula:'SUM('+col+'5:'+col+end+')',result:val};
+   formula(i,`IF(${max}<3,"СМЕНИЛСЯ КЛАСС",'Этапы'!${col}${end+1})`,val);
+   ws.getCell('D'+i).value={text:'СП 341: '+['Л.3.5, (Л.7)','Л.1, (Л.1)','Л.4–Л.5, (Л.8)','Л.4–Л.5, (Л.8)'][i-33],hyperlink:url};
+  }
+  t.eachRow((row,n)=>{row.height=n===4?42:27;row.eachCell(c=>{
+   const head=n===1||n===4;
+   c.font={name:'Calibri',size:11,bold:head||n>end,color:{argb:head?'FFFFFFFF':'FF18364B'}};
+   c.fill={type:'pattern',pattern:'solid',fgColor:{argb:head?'FF18364B':n>end?'FFFFF0CC':typeof c.value==='number'?'FFE1F2FF':'FFF3F6F8'}};
+   c.alignment={vertical:'middle',wrapText:true};if(c.formula||typeof c.value==='number')c.numFmt='#,##0.00#';
+  })});
+  t.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:4'};
+  t.views=[{state:'frozen',ySplit:4,showGridLines:false}];
+ }
+ if(d.custom){ws.getCell('B19').value=d.Dbur;ws.getCell('D19').value='Канал по ППР';}
+ if(d.notes?.length){d.notes.forEach((note,i)=>{row(42+i,note);ws.mergeCells('A'+(42+i)+':D'+(42+i));});}
+
+
  row(38,'04 / ОБЛАСТЬ ПРИМЕНЕНИЯ');
- row(39,'Для МАКСИ/МЕГА нужен поэтапный расчёт по Л.3.1–Л.3.5. При F = 0 объём раствора не определяется. При ΣM = 0 класс предварительный.');ws.mergeCells('A39:D39');
+ row(39,'Для МАКСИ/МЕГА расчёт по Л.3.1–Л.3.5. Параметры и предупреждения относятся к исходному проекту. При смене класса, грунта или схемы проходов выгрузите расчёт заново.');ws.mergeCells('A39:D39');
  row(40,'Основание: СП 341.1325800.2017, приложения А, И, Л и таблица 8.3. Коэффициенты, границы диапазонов и алгоритм перенесены из калькулятора.');ws.mergeCells('A40:D40');
  row(41,'Составил: ____________________','Проверил: ____________________');ws.mergeCells('B41:D41');
  ref.addRow(['СП 341.1325800.2017 / СПРАВОЧНЫЕ ДАННЫЕ']);ref.mergeCells('A1:H1');
@@ -52,8 +97,8 @@ function buildGnbWorkbook(ExcelJS, d, matrix) {
  ref.getCell('A21').value='F и концентрации остаются исходными данными. При смене грунта проверьте группу и F. Классификация за пределами таблиц требует отдельного обоснования.';ref.mergeCells('A21:H22');
  ref.columns.forEach((c,i)=>c.width=i===0?25:13);
  for(const sh of [ws,ref]){
-  sh.eachRow((r,n)=>{r.height=25;r.eachCell({includeEmpty:true},c=>{c.font={name:'Calibri',size:11,color:{argb:'FF203348'}};c.alignment={vertical:'middle',wrapText:true};c.border={bottom:{style:'hair',color:{argb:'FFD7E0E7'}}};});});
-  sh.pageSetup={paperSize:9,orientation:sh===ws?'portrait':'landscape',fitToPage:true,fitToWidth:1,fitToHeight:sh===ws?0:1,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.15,footer:.15},printArea:sh===ws?'A1:D41':'A1:H22'};
+  sh.eachRow((r,n)=>{r.height=n>=42?44:25;r.eachCell({includeEmpty:true},c=>{c.font={name:'Calibri',size:11,color:{argb:'FF203348'}};c.alignment={vertical:'middle',wrapText:true};c.border={bottom:{style:'hair',color:{argb:'FFD7E0E7'}}};});});
+  sh.pageSetup={paperSize:9,orientation:sh===ws?'portrait':'landscape',fitToPage:true,fitToWidth:1,fitToHeight:sh===ws?0:1,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.15,footer:.15},printArea:sh===ws?'A1:D'+(41+(d.notes?.length||0)):'A1:H22'};
   sh.headerFooter.oddFooter='&C&P / &N&RРасчёт ГНБ';sh.views=[{state:'frozen',ySplit:5,showGridLines:false}];
  }
  for(const n of [1,4,17,31,38]){if(n!==1)ws.mergeCells(`A${n}:D${n}`);const c=ws.getCell('A'+n);c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF18364B'}};c.font={name:'Calibri',size:n===1?20:12,bold:true,color:{argb:'FFFFFFFF'}};ws.getRow(n).height=n===1?36:27;}

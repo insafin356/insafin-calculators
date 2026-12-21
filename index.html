@@ -121,7 +121,7 @@ a{text-decoration:none;color:inherit}
 .res-row.highlight,.res-row.warn,.res-row.info,.res-row.green{margin:0 -14px;padding:10px 14px}
 .class-badge{font-size:11px;padding:2px 8px}
 }
-</style>
+#stages .hint,#stageRows .hint{font-size:13px;line-height:1.55;margin:10px 0 16px;color:var(--dim)}.calc-grid>*{min-width:0}#stageRows .res-row{flex-wrap:wrap;gap:6px}#btn-excel:disabled{opacity:.5;cursor:not-allowed}</style>
 <meta name="theme-color" content="#151515">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -176,7 +176,7 @@ a{text-decoration:none;color:inherit}
             </optgroup>
             <optgroup label="VII группа — Твёрдые породы (k1=2.5, k2=1.5)">
               <option value="vii_9" data-f="9" data-k1="2.5" data-k2="1.5" data-group="VII">Конгломераты с галькой изверженных пород (F=9)</option>
-              <option value="vii_10" data-f="10" data-k1="2.5" data-k2="1.5" data-group="VII">Конгломераты на кремнистом цементе, песчаники кварцевые (F=10)</option>
+              <option value="vii_10" data-f="10" data-k1="2.5" data-k2="1.5" data-group="VII">Конгломераты на кремнистом цементе, песчаники кварцевые (F≥10)</option>
             </optgroup>
             <optgroup label="VIII–XII группы — Крепкие породы (k1=2.5, k2=1.5)">
               <option value="viii_0" data-f="0" data-k1="2.5" data-k2="1.5" data-group="VIII+">Граниты, базальты, кремнистые породы (F не установлен)</option>
@@ -185,12 +185,12 @@ a{text-decoration:none;color:inherit}
         </div>
 
         <div class="calc-group">
-          <label>Длина перехода L, м</label>
-          <input type="number" id="gnb-length" value="120" min="1" step="1">
+          <label>Длина по профилю L, м</label>
+          <input type="number" id="gnb-length" value="120" min="1" step="any">
         </div>
 
         <div class="calc-group">
-          <label>Наружный диаметр трубопровода dн, мм</label>
+          <label>Наружный диаметр с покрытием dн, мм</label>
           <input type="number" id="gnb-dn" value="315" min="50" step="1" list="std-diams">
           <datalist id="std-diams">
             <option value="50"><option value="63"><option value="80"><option value="100"><option value="110">
@@ -212,8 +212,8 @@ a{text-decoration:none;color:inherit}
         </div>
 
         <div class="calc-group">
-          <label>Коэффициент потерь Кр</label>
-          <input type="number" id="gnb-kr" value="1" min="0.1" max="2" step="0.1">
+          <label>Коэффициент потерь Кр · Л.1</label>
+          <input type="number" id="gnb-kr" value="1" min="0.1" max="1" step="any">
           <div class="hint">1 — без регенерации; 0.1–0.5 — с регенерацией</div>
         </div>
 
@@ -226,12 +226,23 @@ a{text-decoration:none;color:inherit}
           <label>Концентрация полимера cп, кг/м³</label>
           <input type="number" id="gnb-cp" value="2" min="0" step="0.5">
         </div>
-      </div>
+<div class="calc-group"><label for="bore">Канал по ППР, мм · 8.6.5–8.6.6</label><input id="bore" type="number" step="any" placeholder="Автоматически по таблице 8.3"></div>
+<div class="calc-group"><label for="factor">Коэффициент F по проекту · Л.1</label><input id="factor" type="number" step="any" placeholder="По выбранному грунту"></div>
+<div id="stages" hidden><div class="res-title">Этапы бурения · Л.3</div><p class="hint">Предварительная оценка. Пустые поля используют подсказки. Проходы распределены по площади забоя по 8.6.10–8.6.11. Для неоднородной трассы нужен расчёт по участкам по 8.5.9. Уточните их по ППР. Для всех этапов используются общие концентрации, если не заданы отдельные.</p><div class="calc-group"><label for="tool">Пилотное бурение · табл. 8.2</label><select id="tool"><option value="auto">По группе грунта</option><option value="h">Гидромонитор</option><option value="m">Винтовой забойный двигатель</option></select></div><div class="calc-group"><label for="pilot">Диаметр пилотной скважины, мм</label><input id="pilot" type="number" step="any" placeholder=""></div>
+<div class="calc-group"><label for="speed">Скорость пилотного бурения, м/ч</label><input id="speed" type="number" step="any" placeholder=""></div>
+<div class="calc-group"><label for="flow">Подача при бурении, м³/мин · табл. Л.2</label><input id="flow" type="number" step="any" placeholder=""></div>
+<div class="calc-group"><label for="passes">Промежуточные диаметры, мм · через ;</label><input id="passes" type="text" step="any" placeholder="Один проход до Dбур"></div>
+<div class="calc-group"><label for="feeds">Подача по проходам, м³/мин · через ;</label><input id="feeds" type="text" step="any" placeholder="Авто · по Л.3.2 и 8.6.9"></div>
+<div class="calc-group"><label for="multiple">Скорость калибра / последнего расширения</label><input id="multiple" type="number" step="any" placeholder="2"></div>
+<div class="calc-group"><label for="pull">Скорость протягивания, м/ч</label><input id="pull" type="number" step="any" placeholder="90"></div>
+<div class="calc-group"><label for="bMix">Бентонит по этапам, кг/м³ · через ;</label><input id="bMix" type="text" step="any" placeholder="Общая концентрация"></div>
+<div class="calc-group"><label for="pMix">Полимер по этапам, кг/м³ · через ;</label><input id="pMix" type="text" step="any" placeholder="Общая концентрация"></div>
+<p class="hint">Укажите подачи для всех расширений, включая конечное. Порядок рецептур — пилот, все расширения, калибровка, протягивание.</p></div>      </div>
 
       <div class="calc-results">
         <div class="res-block">
           <div class="res-title">📐 Подбор установки</div>
-          <div class="res-row"><span class="res-label">Мин. диаметр бурового канала Dбур</span><span class="res-val" id="res-dbur">— мм</span></div>
+          <div class="res-row"><span class="res-label">Диаметр канала Dбур</span><span class="res-val" id="res-dbur">— мм</span></div>
           <div class="res-row"><span class="res-label">Мин. сила тяги Pmin (табл. А.3)</span><span class="res-val" id="res-pmin">— кН</span></div>
           <div class="res-row"><span class="res-label">Коэф. запаса по тяге k1</span><span class="res-val" id="res-k1">—</span></div>
           <div class="res-row" id="row-pt"><span class="res-label">Требуемая сила тяги Pт = k1 × Pmin</span><span class="res-val" id="res-pt">— кН</span></div>
@@ -245,9 +256,9 @@ a{text-decoration:none;color:inherit}
           <div class="res-row info" id="row-passport" style="display:none"><span class="res-label">Мин. паспортные характеристики</span><span class="res-val" id="res-passport">—</span></div>
         </div>
 
-        <div class="res-block" id="block-slurry">
+        <div id="stageRows" aria-live="polite"></div><div class="res-block" id="block-slurry">
           <div class="res-title">🧪 Расчёт бурового раствора</div>
-          <div class="res-row"><span class="res-label">Расчётный объём Vбр (формула Л.2)</span><span class="res-val" id="res-vbr">— м³</span></div>
+          <div class="res-row"><span class="res-label">Расчётный объём Vбр</span><span class="res-val" id="res-vbr">— м³</span></div>
           <div class="res-row"><span class="res-label">Объём приготовляемого Vприг = Vбр × Кр</span><span class="res-val" id="res-vprig">— м³</span></div>
           <div class="res-row" id="row-bent"><span class="res-label">Потребность в бентоните mб</span><span class="res-val" id="res-bent">— кг</span></div>
           <div class="res-row" id="row-poly"><span class="res-label">Потребность в полимере mп</span><span class="res-val" id="res-poly">— кг</span></div>
@@ -268,7 +279,7 @@ a{text-decoration:none;color:inherit}
     </div>
 
     <div class="calc-note">
-      <strong>Нормативная основа:</strong> СП 341.1325800.2017 с изм. № 1–3. Расчёт установки — приложение А (табл. А.1–А.3); расчёт раствора — приложение Л, формулы Л.1–Л.8 (ред. изм. № 2). Для классов МАКСИ/МЕГА и грунтов VIII–XII групп требуется расширенный расчёт. Паспорт конкретной установки должен удовлетворять каждому показателю отдельно.
+      <strong>Нормативная основа:</strong> СП 341.1325800.2017 с изм. № 1–3. Расчёт установки — приложение А (табл. А.1–А.3); расчёт раствора — приложение Л, формулы Л.1–Л.8 (ред. изм. № 2). МИНИ и МИДИ — Л.2. МАКСИ и МЕГА — Л.3. Для VIII–XII групп таблица Л.1 не задаёт F. Паспорт конкретной установки должен удовлетворять каждому показателю отдельно.
     </div>
 
     <div class="ref-section">
@@ -299,7 +310,7 @@ a{text-decoration:none;color:inherit}
           <tr><td>50–99</td><td>1.3 × dн</td></tr>
           <tr><td>100–299</td><td>1.4 × dн</td></tr>
           <tr><td>св. 300</td><td>dн + 100</td></tr>
-          <tr><td rowspan="3">201–599</td><td>до 99</td><td>1.3 × dн</td></tr>
+          <tr><td rowspan="3">201–599</td><td>50–99</td><td>1.3 × dн</td></tr>
           <tr><td>100–299</td><td>1.4 × dн</td></tr>
           <tr><td>св. 300</td><td>1.5 × dн</td></tr>
           <tr><td>св. 600</td><td>св. 100</td><td>dн + 300</td></tr>
@@ -343,8 +354,8 @@ function findRangeIndex(value, bounds) {
 }
 
 function getPmin(L, Dbur) {
-  const li = findRangeIndex(L, pminMatrix.lengthBounds);
-  const di = findRangeIndex(Dbur, pminMatrix.diamBounds);
+  const li = findRangeIndex(Math.ceil(L), pminMatrix.lengthBounds);
+  const di = findRangeIndex(Math.ceil(Dbur), pminMatrix.diamBounds);
   return pminMatrix.values[li][di];
 }
 
@@ -362,7 +373,7 @@ function calcDbur(dn, L) {
   } else {
     mult = 1.0; add = 300;
   }
-  return Math.round(dn * mult + add);
+  return Math.ceil(dn * mult + add - 1e-9);
 }
 
 function getClassByPull(Pt) {
@@ -397,52 +408,74 @@ function fmtNum(n, digits = 2) {
   return n.toLocaleString('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: digits});
 }
 
-function downloadExcel() {
-  const soilSelect = document.getElementById('soil-type');
-  const opt = soilSelect.options[soilSelect.selectedIndex];
-  const soilText = opt.text;
-  const F = parseFloat(opt.dataset.f) || 0;
-  const k1 = parseFloat(opt.dataset.k1) || 0;
-  const k2 = parseFloat(opt.dataset.k2) || 0;
-  const group = opt.dataset.group;
-
-  const L = parseFloat(document.getElementById('gnb-length').value) || 0;
-  const dn = parseFloat(document.getElementById('gnb-dn').value) || 0;
-  const sigmaM = parseFloat(document.getElementById('gnb-moment').value) || 0;
-  const deltaPct = parseFloat(document.getElementById('gnb-delta').value) || 0;
-  const Kr = parseFloat(document.getElementById('gnb-kr').value) || 1;
-  const cb = parseFloat(document.getElementById('gnb-cb').value) || 0;
-  const cp = parseFloat(document.getElementById('gnb-cp').value) || 0;
-
-  const Dbur = calcDbur(dn, L);
-  const Pmin = getPmin(L, Dbur);
-  const Pt = k1 * Pmin;
-  const Mb = k2 * sigmaM;
-
-  const cPull = getClassByPull(Pt);
-  const cMom = sigmaM > 0 ? getClassByMoment(Mb) : {name: 'НЕ ПРОВЕРЕН'};
-  const cLen = getClassByLength(L);
-  const cDiam = getClassByDiam(Dbur);
-
-  const ranks = [cPull.rank, cLen.rank, cDiam.rank];
-  if (sigmaM > 0) ranks.push(cMom.rank);
-  const maxRank = Math.max(...ranks);
-  const totalClass = maxRank === 1 ? 'МИНИ' : maxRank === 2 ? 'МИДИ' : maxRank === 3 ? 'МАКСИ' : maxRank === 4 ? 'МЕГА' : '—';
-
-  const deltaM = L * (deltaPct / 100);
-  const dr = Dbur / 1000;
-  const Vbr = 0.785 * dr * dr * (L + deltaM) * F;
-  const Vprig = Vbr * Kr;
-  const mBent = Vprig * cb;
-  const mPoly = Vprig * cp;
-
-  return exportGnbExcel({soilText,F,k1,k2,group,L,dn,sigmaM,deltaPct,Kr,cb,cp,Dbur,Pmin,Pt,Mb,cPull,cMom,cLen,cDiam,maxRank,totalClass,Vbr,Vprig,mBent,mPoly},pminMatrix);
+const el=id=>document.getElementById(id);
+const read=(id,def)=>el(id).validity.badInput?NaN:el(id).value.trim()===''?def:Number(el(id).value);
+let report;
+function downloadExcel(){if(report) return exportGnbExcel(report,pminMatrix);}
+function stagesFor(d, warn){
+ const {L,Dbur,F,group,deltaPct,Kr,cb,cp}=d;
+ const len=L*(1+deltaPct/100);
+ const motor=el('tool').value==='auto'?['V','VI','VII'].includes(group):el('tool').value==='m';
+ const limits=(motor?{III:[40,50],IV:[30,40],V:[20,30],VI:[10,20],VII:[0,8]}:{I:[60,Infinity],II:[40,60],III:[30,40],IV:[0,20]})[group];
+ const band=[300,500,1000,1500,1700].findIndex(x=>L<=x);
+ const autoQ=(motor?[.7,.8,1,1.5,2]:[.2,.3,.5,.7,1])[band];
+ const autoV=limits&&(limits[0]===0?limits[1]:!isFinite(limits[1])?limits[0]:(limits[0]+limits[1])/2);
+ const pilot0=Math.min(100,Math.floor(Dbur/2));
+ for(const [id,n] of Object.entries({speed:autoV,flow:autoQ,pilot:pilot0}))el(id).placeholder=n?String(n):'Укажите по ППР';
+ const pilot=read('pilot',pilot0),v=read('speed',autoV),q=read('flow',autoQ),k=read('multiple',2),pull=read('pull',90);
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+ check(v>0&&Number.isFinite(v),'Укажите скорость пилота по ППР. В таблице 8.2 нет значения для этой пары грунта и инструмента.');
+ check(q>=.2&&q<=(motor?2:1),'Укажите подачу пилота в пределах Л.3.1. Свыше 1700 м таблица Л.2 не задаёт подачу.');
+ if(!limits||v<limits[0]||v>limits[1])warn('Скорость или инструмент вне рекомендаций таблицы 8.2.');
+ if(q!==autoQ)warn('Подача пилота задана вручную. Сверьте с ППР и таблицей Л.2.');
+ check(k>=1.5&&k<=3&&pull>=30&&pull<=180,'Калибровка требует множитель 1,5–3, протягивание — 30–180 м/ч.');
+ const list=id=>el(id).value.trim()?el(id).value.split(';').map(x=>x.trim()?Number(x.trim().replace(',','.')):NaN):[];
+ const [area,first]=['I','II','III'].includes(group)?[.5,800]:['IV','V','VI'].includes(group)?[.3,600]:[.2,500];
+ const mid=list('passes');
+ check(pilot>0&&pilot<Dbur&&Dbur<=10000,'Проверьте диаметр пилота и канала.');
+ if(!mid.length){
+  // Equal annular areas, with margin for rounding intermediate diameters.
+  const span=Dbur**2-pilot**2;
+  const count=Math.ceil(span/Math.min(area*1e6/.785-2*Dbur,Math.max(first**2-pilot**2,area*1e6)));
+  check(count>0&&count<=100,'Уточните схему расширения по ППР.');
+  for(let i=1;i<count;i++)mid.push(Math.floor(Math.sqrt(pilot**2+span*i/count)));
+ }
+ el('passes').placeholder=mid.length?mid.join('; '):'Один проход до Dбур';
+ const diam=[...mid,Dbur],feeds=list('feeds'),b=list('bMix'),p=list('pMix');
+ check(!feeds.length||feeds.length===diam.length,'Нужна одна подача для каждого расширения, включая конечное.');
+ for(const arr of [b,p])check(!arr.length||arr.length===diam.length+3&&arr.every(x=>Number.isFinite(x)&&x>=0),'Для каждого компонента укажите '+(diam.length+3)+' неотрицательных концентраций или оставьте поле пустым.');
+ const rows=[];
+ function add(name,D,Q,V){
+  const i=rows.length,h=len/V,vol=h*60*Q*1.2,prep=vol*Kr,B=b[i]??cb,P=p[i]??cp;
+  check(Number.isFinite(vol)&&vol>0,'Проверьте параметры этапа.');
+  rows.push({name,D,Q,V,h,vol,prep,B,P,bent:prep*B,poly:prep*P});
+ }
+ add('Пилот',pilot,q,v);
+ let prev=pilot;
+ diam.forEach((D,i)=>{
+  check(prev>0&&D>prev,'Диаметры должны возрастать от пилота до конечного канала. Последний диаметр добавляется автоматически.');
+  const face=.785*((D/1000)**2-(prev/1000)**2);
+  if(face>area||(!i&&D>first))warn('Проход №'+(i+1)+' превышает ограничения 8.6.10. Измените диаметры по ППР.');
+  if(D-prev<100)warn('Проход №'+(i+1)+' — шаг менее рекомендуемых 100 мм по 8.6.11.');
+  const Q=feeds[i]??Math.max(D/1000,.3*face*F);
+  check(Number.isFinite(Q)&&Q>=D/1000,'Подача расширителя №'+(i+1)+' должна быть не ниже '+D/1000+' м³/мин.');
+  const rate=Q/(.785*((D/1000)**2-(prev/1000)**2)*F);
+  if(rate<.3||rate>1.4)warn('Проход №'+(i+1)+' — '+fmtNum(rate,3)+' м/мин вне обычного диапазона 0,3–1,4 по 8.6.9. Уточните проходы и подачу.');
+  add('Расширение '+(i+1),D,Q,rate*60);
+  prev=D;
+ });
+ const last=rows.at(-1);
+ add('Калибровка',Dbur,last.Q,last.V*k);
+ add('Протягивание',Dbur,last.Q,pull);
+ return {rows,k,motor,manualFeed:!!feeds.length,manualB:!!b.length,manualP:!!p.length,autoFlow:!el('flow').value};
 }
 
 function calculateGNB() {
   const soilSelect = document.getElementById('soil-type');
   const opt = soilSelect.options[soilSelect.selectedIndex];
-  const F = parseFloat(opt.dataset.f);
+  const baseF=Number(opt.dataset.f);
+  const F=read('factor',baseF);
+  el('factor').placeholder=baseF?String(baseF):'Нет значения в таблице Л.1';
   const k1 = parseFloat(opt.dataset.k1);
   const k2 = parseFloat(opt.dataset.k2);
   const group = opt.dataset.group;
@@ -455,7 +488,9 @@ function calculateGNB() {
   const cb = parseFloat(document.getElementById('gnb-cb').value) || 0;
   const cp = parseFloat(document.getElementById('gnb-cp').value) || 0;
 
-  const Dbur = calcDbur(dn, L);
+  const minimum=calcDbur(dn,L);
+  const Dbur=read('bore',minimum);
+  el('bore').placeholder=minimum+' по таблице 8.3';
   document.getElementById('res-dbur').textContent = fmtNum(Dbur, 0) + ' мм';
 
   const Pmin = getPmin(L, Dbur);
@@ -469,7 +504,7 @@ function calculateGNB() {
   document.getElementById('row-pt').classList.add('green');
 
   const Mb = k2 * sigmaM;
-  document.getElementById('res-mb').textContent = fmtNum(Mb, 1) + ' кН·м';
+  document.getElementById('res-mb').textContent = sigmaM ? fmtNum(Mb, 1) + ' кН·м' : 'Не проверен';
 
   const cPull = getClassByPull(Pt);
   const cMom = sigmaM > 0 ? getClassByMoment(Mb) : {name: 'НЕ ПРОВЕРЕН', rank: 0, cls: ''};
@@ -499,7 +534,7 @@ function calculateGNB() {
   passRow.style.display = 'flex';
   let passStr = 'Тяга ≥ ' + fmtNum(Pt, 0) + ' кН';
   if (sigmaM > 0) passStr += '; момент ≥ ' + fmtNum(Mb, 1) + ' кН·м';
-  else passStr += '; момент ≥ не определён';
+  else passStr += '; момент не определён';
   passText.textContent = passStr;
 
   const warnBlock = document.getElementById('block-warn');
@@ -509,40 +544,48 @@ function calculateGNB() {
   if (sigmaM === 0) {
     warnings.push('<div class="res-row warn"><span class="res-label">ΣM не введён. Проверка по моменту не выполнена. Итоговый класс предварительный.</span><span class="res-val">!</span></div>');
   }
-  if (maxRank >= 3) {
-    warnings.push('<div class="res-row warn"><span class="res-label">Класс МАКСИ/МЕГА: упрощённый расчёт раствора не применяется. Требуется поэтапный расчёт по Л.3.1–Л.3.5.</span><span class="res-val">!</span></div>');
-  }
-  if (group === 'VIII+') {
-    warnings.push('<div class="res-row warn"><span class="res-label">Грунты VIII–XII групп: коэффициент F не установлен. Расчёт раствора невозможен.</span><span class="res-val">!</span></div>');
-  }
-
-  if (warnings.length > 0) {
-    warnBlock.style.display = 'block';
-    warnContent.innerHTML = warnings.join('');
-  } else {
-    warnBlock.style.display = 'none';
-  }
-
-  const slurryBlock = document.getElementById('block-slurry');
-  if (group === 'VIII+' || maxRank >= 3) {
-    slurryBlock.style.display = 'none';
-  } else {
-    slurryBlock.style.display = 'block';
-    const deltaM = L * (deltaPct / 100);
-    const dr = Dbur / 1000;
-    const Vbr = 0.785 * dr * dr * (L + deltaM) * F;
-    const Vprig = Vbr * Kr;
-    const mBent = Vprig * cb;
-    const mPoly = Vprig * cp;
-
-    document.getElementById('res-vbr').textContent = fmtNum(Vbr, 2) + ' м³';
-    document.getElementById('res-vprig').textContent = fmtNum(Vprig, 2) + ' м³';
-    document.getElementById('res-bent').textContent = fmtNum(mBent, 1) + ' кг';
-    document.getElementById('res-poly').textContent = fmtNum(mPoly, 1) + ' кг';
-    document.getElementById('row-bent').classList.add('green');
-    document.getElementById('row-poly').classList.add('green');
-  }
+  const warn=msg=>warnings.push('<div class="res-row warn"><span class="res-label">'+msg+'</span></div>');
+  const staged=maxRank>=3;
+  if(L>0&&dn>0&&Dbur>dn){el('row-passport').style.display='flex';}
+  else {for(const id of ['dbur','pmin','pt','mb','class-pull','class-mom','class-len','class-diam','class-total'])el('res-'+id).textContent='—';el('row-passport').style.display='none';}
+  el('stages').hidden=!staged;
+  el('stageRows').innerHTML='';
+  report=null;
+  el('block-slurry').style.display='none';
+  el('btn-excel').disabled=true;
+  const outside=L>2000||Dbur>2000||dn>1800;
+  if(outside){el('res-class-total').textContent='Вне таблицы А.1';warn('За пределами таблицы А.1. Требуется индивидуальный подбор.');}
+  if((dn>200&&dn<600&&L<50)||(dn>=600&&L<=100)||dn===600||L===300)warn('Нет однозначной строки таблицы 8.3. Принята смежная ступень, проверьте канал по ППР.');
+  if(Dbur<minimum||Dbur>1.5*dn||Dbur<1.2*dn||Dbur-dn>300)warn('Сверьте канал с 8.6.5–8.6.6 и таблицей 8.3. Рекомендуемый минимум '+minimum+' мм, превышение 20–50%, зазор до 150 мм.');
+  if(Dbur<dn*1.3)warn('В твёрдом связном грунте требуется превышение диаметра не менее 30%.');
+  if([50,100,150,250,400,600,800,1000,1200,1400].includes(L)||[100,250,350,450,650].includes(Dbur))warn('На общей границе А.3 выбрана предыдущая ступень. Проверьте тягу по проекту.');
+  if(staged&&[300,500,1000,1500].includes(L)&&!el('flow').value)warn('На границе таблицы Л.2 принята подача предыдущего интервала. Уточните по ППР.');
+  if(Dbur>800&&Dbur<=850)warn('Пересечение столбцов А.3. Принят диапазон 650–850 мм. Сверьте усилие по ППР.');
+  if(deltaPct!==10&&!(deltaPct>=3&&deltaPct<=5))warn('По 7.3.1.11 перебур для ПЭ составляет 10%, для стали 3–5%.');
+  if(baseF&&F<baseF)warn('Коэффициент ниже табличного значения Л.1.');
+  if(F!==baseF)warn('Принят проектный F. Проверьте обоснование по таблице Л.1.');
+  try{
+    if(!(L>0&&dn>0&&Dbur>dn&&sigmaM>=0&&cb>=0&&cp>=0&&deltaPct>=0&&deltaPct<=100)||['gnb-cb','gnb-cp','gnb-delta','gnb-kr'].some(id=>!el(id).value))throw Error('Проверьте длину, диаметры, перебур, момент и концентрации.');
+    if(!(Kr===1||Kr>=.1&&Kr<=.5)||Number(el('gnb-kr').value)!==Kr)throw Error('По Л.1 допустим Кр от 0,1 до 0,5 с регенерацией или 1 без неё.');
+    if(!(F>0))throw Error('Для этой группы не задан F. Нужен обоснованный проектный коэффициент.');
+    const d={soilText:opt.text,F,k1,k2,group,L,dn,sigmaM,deltaPct,Kr,cb,cp,Dbur,Pmin,Pt,Mb,cPull,cMom,cLen,cDiam,maxRank,totalClass:totalClass.name,custom:!!el('bore').value,outside};
+    if(staged){
+      d.plan=stagesFor(d,warn);
+      const sum=key=>d.plan.rows.reduce((a,r)=>a+r[key],0);
+      d.Vbr=sum('vol');d.Vprig=sum('prep');d.mBent=sum('bent');d.mPoly=sum('poly');
+      el('stageRows').innerHTML='<div class="res-title">По этапам · Л.3 · '+(d.plan.motor?'ВЗД':'Гидромонитор')+'</div><p class="hint">Предварительный расчёт по Л.3.1–Л.3.5. Объёмы до учёта Кр. Коэффициент сопутствующих операций 1,2.</p>'+d.plan.rows.map(r=>'<div class="res-row"><span class="res-label">'+r.name+' · Ø'+r.D+' мм<br><small>'+fmtNum(r.Q,3)+' м³/мин · '+fmtNum(r.V)+' м/ч · '+fmtNum(r.h)+' ч</small></span><span class="res-val">'+fmtNum(r.vol)+' м³</span></div>').join('');
+    }else{
+      d.Vbr=.785*(Dbur/1000)**2*L*(1+deltaPct/100)*F;d.Vprig=d.Vbr*Kr;d.mBent=d.Vprig*cb;d.mPoly=d.Vprig*cp;
+    }
+    for(const [id,n,unit] of [['vbr',d.Vbr,'м³'],['vprig',d.Vprig,'м³'],['bent',d.mBent,'кг'],['poly',d.mPoly,'кг']])el('res-'+id).textContent=fmtNum(n,2)+' '+unit;
+    el('block-slurry').style.display='block';
+    d.notes=warnings.map(x=>x.replace(/<[^>]+>/g,'').replace(/!$/,''));
+    report=d;el('btn-excel').disabled=false;
+  }catch(e){warn(e.message);}
+  warnBlock.style.display=warnings.length?'block':'none';
+  warnContent.innerHTML=warnings.join('');
 }
+
 
 document.querySelectorAll('#gnb input, #gnb select').forEach(el => {
   el.addEventListener('input', calculateGNB);
@@ -552,7 +595,7 @@ calculateGNB();
 </script>
 
 <script src="vendor/exceljs.min.js"></script>
-<script src="excel-export.js?v=3"></script>
+<script src="excel-export.js?v=6"></script>
 <!-- PWA Service Worker -->
 <script>
 if ('serviceWorker' in navigator) {

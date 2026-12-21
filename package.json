@@ -4,7 +4,7 @@
   "description": "",
   "main": "sw.js",
   "scripts": {
-    "test": "node test-export.cjs",
+    "test": "node test-export.cjs && node test-stages.cjs",
     "build": "node build.cjs"
   },
   "repository": {

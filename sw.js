@@ -1,11 +1,11 @@
-const CACHE_NAME = 'gnb-offline-v5';
+const CACHE_NAME = 'gnb-stages-v6';
 const urlsToCache = [
   './',
   './favicon.ico?v=2',
   './visual-theme.css',
   './visual-theme.js',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
-  './excel-export.js?v=3',
+  './excel-export.js?v=6',
   './vendor/exceljs.min.js'
 ];
 
