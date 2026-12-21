@@ -130,7 +130,7 @@ a{text-decoration:none;color:inherit}
 <meta name="msapplication-TileColor" content="#0a1628">
 
 
-<link rel="stylesheet" href="./visual-theme.css?v=ui-20261221b"><script src="./visual-theme.js?v=ui-20261221b"></script>
+<link rel="stylesheet" href="./visual-theme.css?v=ui-3-20261221"><script src="./visual-theme.js?v=ui-3-20261221"></script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -256,7 +256,7 @@ a{text-decoration:none;color:inherit}
           <div class="res-row info" id="row-passport" style="display:none"><span class="res-label">Мин. паспортные характеристики</span><span class="res-val" id="res-passport">—</span></div>
         </div>
 
-        <div id="su-bore" class="su-screen" hidden></div><div id="stageRows" aria-live="polite"></div><div class="res-block" id="block-slurry">
+        <div class="v3-box"><label for="v3-capacity">Паспортная тяга установки, кН · необязательно</label><input id="v3-capacity" type="number" step="any" min="0" placeholder="Из паспорта установки"><div id="v3-reserve" role="status"></div><small>Справочное сравнение с требуемой тягой. Не изменяет подбор класса и выгрузку.</small></div><div id="su-bore" class="su-screen" hidden></div><div id="stageRows" aria-live="polite"></div><div class="res-block" id="block-slurry">
           <div class="res-title">🧪 Расчёт бурового раствора</div>
           <div class="res-row"><span class="res-label">Расчётный объём Vбр</span><span class="res-val" id="res-vbr">— м³</span></div>
           <div class="res-row"><span class="res-label">Объём приготовляемого Vприг = Vбр × Кр</span><span class="res-val" id="res-vprig">— м³</span></div>
@@ -592,14 +592,32 @@ function calculateGNB() {
 
 
 function boreDiagram(){
- const box=document.getElementById('su-bore'),d=report
- box.hidden=!d;box.replaceChildren();if(!d)return
- const path='M14 30 C85 35 65 93 178 93 S272 34 346 30'
- box.innerHTML='<strong>Профиль перехода · '+fmtNum(d.L)+' м</strong><svg viewBox="0 0 360 123" role="img" aria-label="Условный профиль скважины"><path d="M10 26H350" stroke="currentColor" stroke-dasharray="4 5"/><path d="'+path+'" stroke="currentColor" opacity=".3" stroke-width="16" stroke-linecap="round" fill="none"/><path d="'+path+'" stroke="var(--su-a)" stroke-width="'+Math.max(3,14*d.dn/d.Dbur)+'" stroke-linecap="round" fill="none"/><text x="180" y="58" text-anchor="middle" fill="currentColor" font-size="15">Ø '+d.dn+' / '+d.Dbur+' мм</text></svg><small>Труба / канал · условно, без масштаба</small><div class="su-track"></div>'
- for(const row of d.plan?.rows||[]){const tag=document.createElement('span');tag.className='su-chip';tag.textContent=row.name+' · Ø '+row.D+' мм';box.lastChild.append(tag)}
+ const box=document.getElementById('su-bore'),d=report,out=document.getElementById('v3-reserve'),cap=document.getElementById('v3-capacity').valueAsNumber
+ box.hidden=!d;box.replaceChildren();out.replaceChildren()
+ if(!d||d.outside){out.textContent='Для сравнения нужен расчёт в пределах таблиц.';return}
+ if(cap>0&&Number.isFinite(cap)&&d.Pt>0){
+ const diff=cap-d.Pt
+ const line=document.createElement('strong');line.className=diff<0?'v3-hot':'su-done'
+ line.textContent=(diff<0?'Недостаток':'Запас')+' · '+fmtNum(Math.abs(diff),2)+' кН ('+fmtNum(100*Math.abs(diff)/d.Pt,1)+'% от требуемой)'
+ const bar=document.createElement('progress');bar.max=Math.max(cap,d.Pt);bar.value=Math.min(cap,d.Pt);bar.ariaLabel='Сопоставление паспортной и требуемой тяги'
+ out.append(line,bar)
+ }else out.textContent='Требуется '+fmtNum(d.Pt,1)+' кН. Укажите положительную паспортную тягу.'
+ const bore='M53 56 Q110 130 175 130 H240 Q315 130 369 56'
+ box.innerHTML='<strong>Профиль перехода · '+fmtNum(d.L)+' м</strong><svg class="v3-diagram" viewBox="0 0 420 184" role="img" aria-label="Буровая установка, вход, условная траектория, расширитель и выход">'+
+ '<path d="M0 56H420V180H0Z" fill="var(--su-chip)"/><g stroke="currentColor" fill="none" stroke-width="1.7"><path d="M0 56H420M5 38h39l6 10H6zM9 38V21h18l9 17M21 21v17M33 31l22 24"/><rect x="7" y="49" width="38" height="6" rx="3"/><path d="M53 64v91M369 64v91M53 150H369" stroke-dasharray="4 4"/><path d="'+bore+'" stroke-width="15" opacity=".22"/><path d="'+bore+'" stroke="var(--su-a)" stroke-width="6"/><path d="M232 119l25 11-25 11z" fill="var(--su-a)"/></g><g font-size="15" fill="currentColor"><text x="62" y="44">Вход</text><text x="320" y="44">Выход</text><text text-anchor="middle" x="210" y="83">Труба Ø '+d.dn+' мм</text><text text-anchor="middle" x="210" y="105">Канал Ø '+d.Dbur+' мм</text><text x="210" y="170" text-anchor="middle">'+fmtNum(d.L)+' м по профилю</text></g></svg><small>Условная схема без масштаба. Глубина и углы не рассчитаны.</small><div class="v3-bars"></div>'
+ const stages=d.plan?.rows||[]
+ for(const [i,row] of stages.entries()){
+ const wrap=document.createElement('div'),label=document.createElement('span'),size=document.createElement('b'),bar=document.createElement('i')
+ wrap.className='v3-bar';label.textContent=(i+1)+' · '+row.name;size.textContent='Ø '+row.D+' мм';bar.style.setProperty('--ratio',Math.min(100,row.D*100/d.Dbur)+'%')
+ wrap.append(label,size,bar);box.lastChild.append(wrap)
+ }
+ const cards=document.createElement('div');cards.className='v3-grid'
+ for(const [label,n] of [['Бентонит',d.mBent],['Полимер',d.mPoly]]){
+ const tile=document.createElement('div');tile.innerHTML='<small>'+label+'</small><strong class="v3-number">'+fmtNum(n,2)+' кг</strong>';cards.append(tile)}
+ box.append(cards)
 }
 document.querySelectorAll('#gnb input, #gnb select').forEach(el => {
-  el.addEventListener('input', calculateGNB);el.addEventListener('input',boreDiagram);
+  if(el.id!=='v3-capacity')el.addEventListener('input', calculateGNB);el.addEventListener('input',boreDiagram);
 });
 
 calculateGNB();boreDiagram();
