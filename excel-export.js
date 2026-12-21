@@ -3,12 +3,12 @@ function buildGnbWorkbook(ExcelJS, d, matrix) {
  const wb=new ExcelJS.Workbook();wb.creator='INSAFIN';wb.created=new Date();wb.calcProperties.fullCalcOnLoad=true;
  const ws=wb.addWorksheet('Расчёт ГНБ'), ref=wb.addWorksheet('Справочник');
  const url='https://normativ.kontur.ru/document?documentId=500203&moduleId=9';
- ws.columns=[{width:48},{width:30},{width:12},{width:40}];
+ ws.columns=[{width:40},{width:32},{width:11},{width:42}];
  const row=(n,a,b,c,e)=>ws.getRow(n).values=[a,b,c,e];
  const formula=(n,f,result)=>ws.getCell('B'+n).value={formula:f,result};
  row(1,'РАСЧЁТ ГНБ');ws.mergeCells('A1:D1');
  row(2,'Подбор установки и потребность в буровом растворе');ws.mergeCells('A2:D2');
- row(3,'Дата формирования',new Date().toLocaleDateString('ru-RU'));
+ row(3,'Дата формирования',new Date().toLocaleDateString('ru-RU'));ws.mergeCells('B3:D3');
  row(4,'01 / ИСХОДНЫЕ ДАННЫЕ');
  row(5,'Показатель','Значение','Ед. изм.','Основание / пояснение');
  row(6,'Грунт',d.soilText,'','Выбран в калькуляторе');
@@ -88,7 +88,8 @@ function buildGnbWorkbook(ExcelJS, d, matrix) {
  row(38,'04 / ОБЛАСТЬ ПРИМЕНЕНИЯ');
  row(39,'Для МАКСИ/МЕГА расчёт по Л.3.1–Л.3.5. Параметры и предупреждения относятся к исходному проекту. При смене класса, грунта или схемы проходов выгрузите расчёт заново.');ws.mergeCells('A39:D39');
  row(40,'Основание: СП 341.1325800.2017, приложения А, И, Л и таблица 8.3. Коэффициенты, границы диапазонов и алгоритм перенесены из калькулятора.');ws.mergeCells('A40:D40');
- row(41,'Составил: ____________________','Проверил: ____________________');ws.mergeCells('B41:D41');
+ const signatures=42+(d.notes?.length||0);
+ row(signatures,'Составил: ____________________','Проверил: ____________________');ws.mergeCells('B'+signatures+':D'+signatures);
  ref.addRow(['СП 341.1325800.2017 / СПРАВОЧНЫЕ ДАННЫЕ']);ref.mergeCells('A1:H1');
  ref.addRow(['Таблица А.3: минимальное усилие, кН. Границы диапазонов — как в калькуляторе.']);ref.mergeCells('A2:H2');
  ref.addRow(['L от, м / D от, мм',...matrix.diamBounds]);matrix.values.forEach((values,i)=>ref.addRow([matrix.lengthBounds[i],...values]));
@@ -97,8 +98,8 @@ function buildGnbWorkbook(ExcelJS, d, matrix) {
  ref.getCell('A21').value='F и концентрации остаются исходными данными. При смене грунта проверьте группу и F. Классификация за пределами таблиц требует отдельного обоснования.';ref.mergeCells('A21:H22');
  ref.columns.forEach((c,i)=>c.width=i===0?25:13);
  for(const sh of [ws,ref]){
-  sh.eachRow((r,n)=>{r.height=n>=42?44:25;r.eachCell({includeEmpty:true},c=>{c.font={name:'Calibri',size:11,color:{argb:'FF203348'}};c.alignment={vertical:'middle',wrapText:true};c.border={bottom:{style:'hair',color:{argb:'FFD7E0E7'}}};});});
-  sh.pageSetup={paperSize:9,orientation:sh===ws?'portrait':'landscape',fitToPage:true,fitToWidth:1,fitToHeight:sh===ws?0:1,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.15,footer:.15},printArea:sh===ws?'A1:D'+(41+(d.notes?.length||0)):'A1:H22'};
+  sh.eachRow((r,n)=>{r.height=25;r.eachCell({includeEmpty:true},c=>{c.font={name:'Calibri',size:11,color:{argb:'FF203348'}};c.alignment={vertical:'middle',wrapText:true};c.border={bottom:{style:'hair',color:{argb:'FFD7E0E7'}}};});});
+  sh.pageSetup={paperSize:9,orientation:sh===ws?'portrait':'landscape',fitToPage:true,fitToWidth:1,fitToHeight:sh===ws&&signatures>48?0:1,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.15,footer:.15},printArea:sh===ws?'A1:D'+(signatures):'A1:H22'};
   sh.headerFooter.oddFooter='&C&P / &N&RРасчёт ГНБ';sh.views=[{state:'frozen',ySplit:5,showGridLines:false}];
  }
  for(const n of [1,4,17,31,38]){if(n!==1)ws.mergeCells(`A${n}:D${n}`);const c=ws.getCell('A'+n);c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF18364B'}};c.font={name:'Calibri',size:n===1?20:12,bold:true,color:{argb:'FFFFFFFF'}};ws.getRow(n).height=n===1?36:27;}
@@ -107,9 +108,48 @@ function buildGnbWorkbook(ExcelJS, d, matrix) {
  for(const n of [22,29,34,35,36])ws.getRow(n).eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF0CC'}};c.font={name:'Calibri',size:11,bold:true,color:{argb:'FF18364B'}};});
  for(let n=8;n<=36;n++)ws.getCell('B'+n).numFmt='#,##0.00';
  for(const n of [9,10,19,20])ws.getCell('B'+n).numFmt='#,##0';
- ws.getRow(6).height=64;ws.getRow(29).height=36;ws.getRow(39).height=42;ws.getRow(40).height=38;
+
  for(const n of [1,3])ref.getRow(n).eachCell(c=>{c.font={name:'Calibri',size:11,bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF18364B'}};});
- ws.getRow(30).addPageBreak();ws.pageSetup.printTitlesRow="1:3";
+ // Keep numeric columns aligned on the decimal separator and units in a separate column.
+ const align=(horizontal,wrapText=true,indent=0)=>({horizontal,vertical:'middle',wrapText,...(indent?{indent}:{})});
+ const center=align('center'),left=align('left',true,1),right=align('right',false,1);
+ ws.eachRow((r,n)=>{
+  const header=[1,2,5,18,32].includes(n);
+  r.height=header?26:21;
+  r.eachCell(c=>{
+   if(c.isMerged&&c.master!==c)return;
+   if(header)c.alignment=center;
+   else if(n===signatures)c.alignment=c.col===1?left:align('right',true,1);
+   else if(c.col===3||n===7&&c.col===2||n>=25&&n<=29&&c.col===2)c.alignment=center;
+   else if(c.col===2&&n!==6)c.alignment=n===24&&!d.sigmaM?center:right;
+   else c.alignment=left;
+  });
+ });
+ for(const n of [4,17,31,38])ws.getRow(n).height=25;
+ for(const n of [8,11,12,13,14,15,22,24,29,33,34,35,36])ws.getRow(n).height=32;
+ for(const [n,height] of [[1,34],[6,72],[16,23],[30,25],[37,7],[39,42],[40,38],[41,6],[signatures,36]])ws.getRow(n).height=height;
+ for(let n=42;n<signatures;n++)ws.getRow(n).height=34;
+ ws.pageSetup.printTitlesRow='1:3';
+ if(signatures>48)ws.getRow(30).addPageBreak();
+ ref.eachRow((r,n)=>r.eachCell(c=>{c.alignment=n>=18?left:center;}));
+ ref.getRow(1).height=34;
+ ref.getRow(3).height=34;
+ for(const sh of wb.worksheets){
+  sh.pageSetup.horizontalCentered=true;
+  sh.pageSetup.margins={left:.32,right:.32,top:.42,bottom:.48,header:.18,footer:.2};
+  sh.headerFooter.oddFooter='&L&A&R&P / &N';
+ }
+ const stages=wb.getWorksheet('Этапы');
+ if(stages){
+  stages.pageSetup.printArea='A1:K'+stages.rowCount;
+  stages.eachRow((r,n)=>r.eachCell(c=>{
+   c.alignment=n===2&&c.col%2===0?right:n<=4?center:c.col===1?left:right;
+   if(n>=5&&c.col>=2)c.numFmt=c.col===2?'General':c.col===3?'0.000':'#,##0.00';
+
+  }));
+  stages.getRow(4).height=48;
+  stages.columns.forEach((c,i)=>c.width=[23,12,14,15,13,16,16,14,14,17,17][i]);
+ }
  return wb;
 }
 async function exportGnbExcel(d,matrix){
