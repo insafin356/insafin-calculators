@@ -181,3 +181,17 @@ body :is(.v3-box,.iv-tile,.card,.p41-panel) strong{font-variant-numeric:tabular-
 }
 
 @media print{.pro41{display:none!important}}
+
+@media screen{body .fold42>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.35;color:var(--su-fg)}
+body .fold42>summary:before{content:"›";font-size:20px;line-height:1;color:var(--su-a)}
+body .fold42[open]>summary:before{transform:rotate(90deg)}
+body .fold42>summary::-webkit-details-marker{display:none}
+body .fold42>summary:focus-visible,body .select42:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:600px){body .su-total{font-variant-numeric:tabular-nums}body .iv-tile{overflow-wrap:anywhere}body .iv-row>*{min-width:0}}}
+
+@media screen{body .spec42{margin:0 0 8px}body .spec42 summary{font-weight:500}body .spec42 .section-sub{margin:4px 0 12px}
+body .calc-form .calc-group{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0 0 16px!important}
+body .calc-form .calc-group label{margin-bottom:6px!important;line-height:1.35!important}
+body .calc-form .calc-group input{min-height:44px!important}
+body #soil-description{margin:6px 0 0;line-height:1.4}
+@media(max-width:600px){body .calc-form{padding:14px!important}body .calc-wrap{margin-top:0!important}body .gnb-title{margin-bottom:0!important}body #soil-type{font-size:16px!important}}}
