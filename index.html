@@ -130,7 +130,7 @@ a{text-decoration:none;color:inherit}
 <meta name="msapplication-TileColor" content="#0a1628">
 
 
-<link rel="stylesheet" href="./visual-theme.css?v=ui-42-20261222"><script src="./visual-theme.js?v=ui-42-20261222"></script>
+<link rel="stylesheet" href="./visual-theme.css?v=ui-43-20261222"><script src="./visual-theme.js?v=ui-43-20261222"></script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -185,12 +185,12 @@ a{text-decoration:none;color:inherit}
         </div>
 
         <div class="calc-group">
-          <label>Длина по профилю L, м</label>
+          <label for="gnb-length">Длина по профилю L, м</label>
           <input type="number" id="gnb-length" value="120" min="1" step="any">
         </div>
 
         <div class="calc-group">
-          <label>Наружный диаметр с покрытием dн, мм</label>
+          <label for="gnb-dn">Наружный диаметр с покрытием dн, мм</label>
           <input type="number" id="gnb-dn" value="315" min="50" step="1" list="std-diams">
           <datalist id="std-diams">
             <option value="50"><option value="63"><option value="80"><option value="100"><option value="110">
@@ -207,23 +207,23 @@ a{text-decoration:none;color:inherit}
         </div>
 
         <div class="calc-group">
-          <label>Перебур δ, % от длины L</label>
+          <label for="gnb-delta">Перебур δ, % от длины L</label>
           <input type="number" id="gnb-delta" value="10" min="0" max="100" step="1">
         </div>
 
         <div class="calc-group">
-          <label>Коэффициент потерь Кр · Л.1</label>
+          <label for="gnb-kr">Коэффициент потерь Кр · Л.1</label>
           <input type="number" id="gnb-kr" value="1" min="0.1" max="1" step="any">
           <div class="hint">1 — без регенерации; 0.1–0.5 — с регенерацией</div>
         </div>
 
         <div class="calc-group">
-          <label>Концентрация бентонита cб, кг/м³</label>
+          <label for="gnb-cb">Концентрация бентонита cб, кг/м³</label>
           <input type="number" id="gnb-cb" value="20" min="0" step="1">
         </div>
 
         <div class="calc-group">
-          <label>Концентрация полимера cп, кг/м³</label>
+          <label for="gnb-cp">Концентрация полимера cп, кг/м³</label>
           <input type="number" id="gnb-cp" value="2" min="0" step="0.5">
         </div>
 <div class="calc-group"><label for="bore">Канал по ППР, мм · 8.6.5–8.6.6</label><input id="bore" type="number" step="any" placeholder="Автоматически по таблице 8.3"></div>
@@ -241,7 +241,7 @@ a{text-decoration:none;color:inherit}
 
       <div class="calc-results">
         <div class="res-block">
-          <div class="res-title">📐 Подбор установки</div>
+          <div class="res-title rig43">Подбор установки</div>
           <div class="res-row"><span class="res-label">Диаметр канала Dбур</span><span class="res-val" id="res-dbur">— мм</span></div>
           <div class="res-row"><span class="res-label">Мин. сила тяги Pmin (табл. А.3)</span><span class="res-val" id="res-pmin">— кН</span></div>
           <div class="res-row"><span class="res-label">Коэф. запаса по тяге k1</span><span class="res-val" id="res-k1">—</span></div>
@@ -252,12 +252,12 @@ a{text-decoration:none;color:inherit}
           <div class="res-row"><span class="res-label">Класс по моменту</span><span class="res-val" id="res-class-mom">—</span></div>
           <div class="res-row"><span class="res-label">Класс по длине</span><span class="res-val" id="res-class-len">—</span></div>
           <div class="res-row"><span class="res-label">Класс по диаметру</span><span class="res-val" id="res-class-diam">—</span></div>
-          <div class="res-row highlight"><span class="res-label">РЕКОМЕНДУЕМЫЙ КЛАСС УСТАНОВКИ</span><span class="res-val" id="res-class-total">—</span></div><a id="moment-link" hidden href="#gnb-moment">Предварительно · момент не проверен. Ввести ΣM ↑</a>
+          <div class="res-row highlight"><span class="res-label">Рекомендуемый класс установки</span><span class="res-val" id="res-class-total">—</span></div><a id="moment-link" hidden href="#gnb-moment">Предварительно · момент не проверен. Ввести ΣM ↑</a>
           <div class="res-row info" id="row-passport" style="display:none"><span class="res-label">Мин. паспортные характеристики</span><span class="res-val" id="res-passport">—</span></div>
         </div>
 
         <div class="v3-box"><label for="v3-capacity">Паспортная тяга установки, кН · необязательно</label><input id="v3-capacity" type="number" step="any" min="0" placeholder="Из паспорта установки"><div id="v3-reserve" role="status"></div><small>Справочное сравнение с требуемой тягой. Не изменяет подбор класса и выгрузку.</small></div><div id="su-bore" class="su-screen" hidden></div><div id="stageRows" aria-live="polite"></div><div class="res-block" id="block-slurry">
-          <div class="res-title">🧪 Расчёт бурового раствора</div>
+          <div class="res-title mix43">Расчёт бурового раствора</div>
           <div class="res-row"><span class="res-label">Расчётный объём Vбр</span><span class="res-val" id="res-vbr">— м³</span></div>
           <div class="res-row"><span class="res-label">Объём приготовляемого Vприг = Vбр × Кр</span><span class="res-val" id="res-vprig">— м³</span></div>
           <div class="res-row" id="row-bent"><span class="res-label">Потребность в бентоните mб</span><span class="res-val" id="res-bent">— кг</span></div>
@@ -265,7 +265,7 @@ a{text-decoration:none;color:inherit}
         </div>
 
         <div class="res-block" id="block-warn" style="display:none">
-          <div class="res-title">⚠️ Предупреждения</div>
+          <div class="res-title warn43">Предупреждения</div>
           <div id="warn-content"></div>
         </div>
 
