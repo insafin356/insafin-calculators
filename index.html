@@ -130,7 +130,7 @@ a{text-decoration:none;color:inherit}
 <meta name="msapplication-TileColor" content="#0a1628">
 
 
-<link rel="stylesheet" href="./visual-theme.css?v=ui-4-20261222"><script src="./visual-theme.js?v=ui-4-20261222"></script>
+<link rel="stylesheet" href="./visual-theme.css?v=ui-41-20261222"><script src="./visual-theme.js?v=ui-41-20261222"></script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -620,6 +620,21 @@ function boreDiagram(){
  const ring=document.createElement('div');ring.className='iv-row'
  ring.innerHTML='<svg width="106" height="106" viewBox="0 0 110 110" aria-label="Сравнение диаметров" role="img"><circle cx="55" cy="55" r="51" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><circle cx="55" cy="55" r="'+(51*d.dn/d.Dbur)+'" fill="var(--iv-tint)" stroke="var(--su-a)" stroke-width="3"/></svg><div><b>Канал Ø '+d.Dbur+' мм</b><br>Труба Ø '+d.dn+' мм</div>'
  box.insertBefore(ring,box.querySelector('.v3-bars'))
+ const build41=()=>{
+ const panel=document.createElement('details');panel.className='pro41 iv-tile'
+ panel.innerHTML='<summary>Раствор по этапам · до Кр</summary><small>Предварительно по Л.3, с учётом сопутствующих операций</small>'
+ const total=stages.reduce((s,r)=>s+r.vol,0)
+ stages.forEach((r,i)=>{
+ const el=document.createElement('div')
+ el.innerHTML='<div class="iv-row"><span></span><b></b></div><progress style="width:100%;accent-color:var(--su-a)"></progress><small></small>'
+ el.querySelector('span').textContent=(i+1)+' · '+r.name
+ el.querySelector('b').textContent=fmtNum(r.vol,2)+' м³'
+ const bar=el.querySelector('progress');bar.max=total||1;bar.value=r.vol
+ el.querySelector('small').textContent='Ø '+r.D+' мм · '+fmtNum(r.h,2)+' ч · '+fmtNum(r.Q,3)+' м³/мин'
+ panel.append(el)})
+ const last=document.createElement('strong');last.textContent='Всего до Кр · '+fmtNum(total,2)+' м³';panel.append(last)
+ return panel}
+ if(stages.length)box.append(build41())
  const full=document.createElement('button');full.type='button';full.className='iv-btn';full.textContent='Развернуть схему'
  full.onclick=()=>{
  const modal=document.createElement('dialog');modal.className='iv-modal';modal.ariaLabel='Схема перехода'
