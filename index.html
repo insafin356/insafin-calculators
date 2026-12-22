@@ -130,7 +130,7 @@ a{text-decoration:none;color:inherit}
 <meta name="msapplication-TileColor" content="#0a1628">
 
 
-<link rel="stylesheet" href="./visual-theme.css?v=ui-43-20261222"><script src="./visual-theme.js?v=ui-43-20261222"></script>
+<link rel="stylesheet" href="./visual-theme.css?v=ui-44-20261222"><script src="./visual-theme.js?v=ui-44-20261222"></script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -647,6 +647,14 @@ function boreDiagram(){
  const zoom=document.createElement('button');zoom.type='button';zoom.className='iv-btn';zoom.textContent='Увеличить'
  zoom.onclick=()=>{const enlarged=zoom.textContent==='Увеличить';diagram.style.minWidth=enlarged?'max(800px,150%)':'';diagram.style.maxHeight=enlarged?'none':'';zoom.textContent=enlarged?'Уменьшить':'Увеличить'}
  modal.querySelector('button').before(zoom)
+ frame.className='profile44';frame.tabIndex=0;frame.setAttribute('role','region');frame.setAttribute('aria-label','Профиль перехода с прокруткой')
+ const center=document.createElement('button');center.type='button';center.className='iv-btn';center.textContent='К центру';center.hidden=true
+ const centerView=()=>{frame.scrollLeft=(frame.scrollWidth-frame.clientWidth)/2;frame.scrollTop=(frame.scrollHeight-frame.clientHeight)/2}
+ center.onclick=centerView;zoom.after(center)
+ zoom.addEventListener('click',()=>{center.hidden=!diagram.style.minWidth;requestAnimationFrame(centerView)})
+ frame.ondblclick=()=>zoom.click()
+ frame.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();zoom.click()}}
+ 
  }
  document.body.append(modal);modal.onclose=()=>modal.remove();modal.showModal()
  }

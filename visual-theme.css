@@ -218,3 +218,13 @@ body .res-title:is(.rig43,.mix43,.warn43)::before{content:"";flex:none;width:21p
 @media screen{.res-title.mix43:before{mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%203H16M10%203V10L4%2019Q3%2021%206%2021H18Q21%2021%2020%2019L14%2010V3M7%2015H17%22/%3E%3C/svg%3E") center/contain no-repeat}}
 
 @media screen{.res-title.warn43:before{mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203L22%2021H2ZM12%2010V14M12%2017V17.1%22/%3E%3C/svg%3E") center/contain no-repeat}}
+
+@media screen{@media(forced-colors:active){body :is(button,input,select,textarea,summary):focus-visible{outline:3px solid Highlight!important}}
+ @media(prefers-reduced-motion:reduce){html,body,dialog,body :is(.viewport43,.trace43){scroll-behavior:auto!important}}}
+
+@media screen{body dialog:has(.profile44){width:min(96vw,1150px);max-width:96vw;max-height:94dvh;overflow:auto}
+ .profile44{max-height:65dvh;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
+ .profile44 svg{display:block;width:100%;height:auto;max-width:none!important}
+ dialog:has(.profile44) .iv-tools{flex-wrap:wrap;gap:8px}dialog:has(.profile44) button.iv-btn{min-height:44px}
+ dialog:has(.profile44) button[hidden]{display:none!important}
+ @media(orientation:landscape) and (max-height:520px){body dialog:has(.profile44){padding:8px!important}.profile44{max-height:calc(94dvh - 86px)}dialog:has(.profile44) .iv-tools{position:sticky;top:0;background:var(--su-bg);z-index:2}}}
