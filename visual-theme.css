@@ -228,3 +228,10 @@ body .res-title:is(.rig43,.mix43,.warn43)::before{content:"";flex:none;width:21p
  dialog:has(.profile44) .iv-tools{flex-wrap:wrap;gap:8px}dialog:has(.profile44) button.iv-btn{min-height:44px}
  dialog:has(.profile44) button[hidden]{display:none!important}
  @media(orientation:landscape) and (max-height:520px){body dialog:has(.profile44){padding:8px!important}.profile44{max-height:calc(94dvh - 86px)}dialog:has(.profile44) .iv-tools{position:sticky;top:0;background:var(--su-bg);z-index:2}}}
+
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) {
+ body #gnb .visual-toolbar{gap:12px!important}
+ body #gnb label{color:var(--su-fg);font-size:15px!important;font-weight:500;line-height:1.45}
+ body #gnb .gnb-title{align-items:center;gap:16px}
+ body #gnb .section-title img{margin-inline-end:12px!important}
+}
