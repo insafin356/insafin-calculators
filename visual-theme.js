@@ -7,11 +7,17 @@
  if(!theme||document.querySelector('#suite-info'))return
  const b=document.createElement('button');b.type='button';b.id='suite-info';b.innerHTML='<span aria-hidden="true">?</span>';theme.before(b)
  const panel=document.createElement('dialog');panel.id='suite-panel';panel.setAttribute('aria-labelledby','suite-title')
- panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 3.0 · 21.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Укажите грунт, длину и диаметр. Сверьте предварительный класс установки и этапы расширения с проектом и СП 341.1325800.2017.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
+ panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 4.0 · 22.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Укажите грунт, длину и диаметр. Сверьте предварительный класс установки и этапы расширения с проектом и СП 341.1325800.2017.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
  document.body.append(panel)
+ const guide=document.createElement('ol');guide.className='iv-guide'
+ for(const txt of ["Введите длину перехода, диаметр и свойства грунта.", "Сопоставьте тягу из паспорта с требуемой и проверьте этапы бурения.", "Проверьте ограничения и сохраните расчёт в Excel."]){const item=document.createElement('li');item.textContent=txt;guide.append(item)}
+ const sub=panel.querySelector('h3')
+ if(sub){sub.textContent='Три шага';if(sub.nextElementSibling?.tagName==='P')sub.nextElementSibling.remove();sub.after(guide)}else panel.append(guide)
  const el=id=>panel.querySelector('#suite-'+id)
  const status=()=>{b.dataset.online=String(navigator.onLine);b.title=b.ariaLabel='Справка и доступ · '+(navigator.onLine?'сеть подключена':'без сети');el('state').textContent=(navigator.onLine?'Сеть подключена':'Без сети')+' · '+(navigator.serviceWorker?.controller?'страницу обслуживает сервис-воркер':'автономная копия пока не подтверждена')}
- status();addEventListener('online',status);addEventListener('offline',status)
+ const sync=()=>{b.classList.toggle('iv-disconnected',!navigator.onLine)}
+ sync();addEventListener('offline',sync);addEventListener('online',sync)
+ status();navigator.serviceWorker?.addEventListener('controllerchange',status);addEventListener('online',status);addEventListener('offline',status)
  b.onclick=()=>{status();el('access').textContent=document.querySelector('#access-status,#offline-status')?.textContent?.trim()||'Вход через Cloudflare Access. Срок подписки приложению не передаётся.';el('saved').textContent=app==='gnb'?'Сохраните расчёт в Excel.':'Для переноса данных используйте экспорт. Не очищайте данные сайта.';panel.showModal()}
  const notify=()=>{b.dataset.update='yes';b.title=b.ariaLabel='Справка и доступ · доступно обновление';el('message').textContent='Версия обновляется. Сохраните работу и откройте приложение заново.'}
  navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(controlled)notify();status()})

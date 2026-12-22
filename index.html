@@ -130,7 +130,7 @@ a{text-decoration:none;color:inherit}
 <meta name="msapplication-TileColor" content="#0a1628">
 
 
-<link rel="stylesheet" href="./visual-theme.css?v=ui-3-20261221"><script src="./visual-theme.js?v=ui-3-20261221"></script>
+<link rel="stylesheet" href="./visual-theme.css?v=ui-4-20261222"><script src="./visual-theme.js?v=ui-4-20261222"></script>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -600,7 +600,9 @@ function boreDiagram(){
  const line=document.createElement('strong');line.className=diff<0?'v3-hot':'su-done'
  line.textContent=(diff<0?'Недостаток':'Запас')+' · '+fmtNum(Math.abs(diff),2)+' кН ('+fmtNum(100*Math.abs(diff)/d.Pt,1)+'% от требуемой)'
  const bar=document.createElement('progress');bar.max=Math.max(cap,d.Pt);bar.value=Math.min(cap,d.Pt);bar.ariaLabel='Сопоставление паспортной и требуемой тяги'
- out.append(line,bar)
+ const load=document.createElement('small');load.textContent='Загрузка по тяге · '+fmtNum(100*d.Pt/cap,1)+'% · требуется '+fmtNum(d.Pt,1)+' кН'
+ bar.max=cap;bar.value=Math.min(d.Pt,cap);bar.ariaLabel=load.textContent
+ out.append(line,load,bar)
  }else out.textContent='Требуется '+fmtNum(d.Pt,1)+' кН. Укажите положительную паспортную тягу.'
  const bore='M53 56 Q110 130 175 130 H240 Q315 130 369 56'
  box.innerHTML='<strong>Профиль перехода · '+fmtNum(d.L)+' м</strong><svg class="v3-diagram" viewBox="0 0 420 184" role="img" aria-label="Буровая установка, вход, условная траектория, расширитель и выход">'+
@@ -615,6 +617,25 @@ function boreDiagram(){
  for(const [label,n] of [['Бентонит',d.mBent],['Полимер',d.mPoly]]){
  const tile=document.createElement('div');tile.innerHTML='<small>'+label+'</small><strong class="v3-number">'+fmtNum(n,2)+' кг</strong>';cards.append(tile)}
  box.append(cards)
+ const ring=document.createElement('div');ring.className='iv-row'
+ ring.innerHTML='<svg width="106" height="106" viewBox="0 0 110 110" aria-label="Сравнение диаметров" role="img"><circle cx="55" cy="55" r="51" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><circle cx="55" cy="55" r="'+(51*d.dn/d.Dbur)+'" fill="var(--iv-tint)" stroke="var(--su-a)" stroke-width="3"/></svg><div><b>Канал Ø '+d.Dbur+' мм</b><br>Труба Ø '+d.dn+' мм</div>'
+ box.insertBefore(ring,box.querySelector('.v3-bars'))
+ const full=document.createElement('button');full.type='button';full.className='iv-btn';full.textContent='Развернуть схему'
+ full.onclick=()=>{
+ const modal=document.createElement('dialog');modal.className='iv-modal';modal.ariaLabel='Схема перехода'
+ modal.innerHTML='<div class="iv-tools"><strong>Профиль перехода</strong><button type="button" class="iv-btn">Закрыть</button></div>'
+ modal.querySelector('button').onclick=()=>modal.close()
+ for(const el of box.children)if(el!==full)modal.append(el.cloneNode(true))
+ const diagram=modal.querySelector('svg')
+ if(diagram){
+ const frame=document.createElement('div');frame.style.overflow='auto';diagram.replaceWith(frame);frame.append(diagram)
+ const zoom=document.createElement('button');zoom.type='button';zoom.className='iv-btn';zoom.textContent='Увеличить'
+ zoom.onclick=()=>{const enlarged=zoom.textContent==='Увеличить';diagram.style.minWidth=enlarged?'max(800px,150%)':'';diagram.style.maxHeight=enlarged?'none':'';zoom.textContent=enlarged?'Уменьшить':'Увеличить'}
+ modal.querySelector('button').before(zoom)
+ }
+ document.body.append(modal);modal.onclose=()=>modal.remove();modal.showModal()
+ }
+ box.prepend(full)
 }
 document.querySelectorAll('#gnb input, #gnb select').forEach(el => {
   if(el.id!=='v3-capacity')el.addEventListener('input', calculateGNB);el.addEventListener('input',boreDiagram);
